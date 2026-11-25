@@ -6,11 +6,15 @@ it receives (decoded with RFC 1628 UPS-MIB names), logs to CSV, and optionally p
 ## On the Pi
 
 ```bash
+sudo apt install -y git                     # only if git is missing
 git clone https://github.com/joebing83/snmptest.git
 cd snmptest
-python3 trap_monitor.py --selftest          # offline check, should print PASS
+sh setup.sh                                 # installs Python 3 if missing, runs the self-test (PASS)
 sudo python3 trap_monitor.py                # UDP 162 needs root
 ```
+
+`setup.sh` is the only setup step: the monitor uses the Python standard library only, so there is
+nothing to `pip install`. Run `sh setup.sh --lowport` instead if you want to run without sudo.
 
 No root: `python3 trap_monitor.py --port 1162`, then set the module's trap receiver port to 1162.
 Or allow python to bind low ports once: `sudo setcap cap_net_bind_service=+ep "$(readlink -f "$(command -v python3)")"`.

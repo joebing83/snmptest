@@ -20,6 +20,10 @@ Usage
     python3 trap_monitor.py --send-test 192.168.8.50  send sample traps to another running monitor
     python3 trap_monitor.py --send-marker 192.168.8.50 "ACTION: hello"
 """
+import sys
+if sys.version_info < (3, 7):
+    sys.exit("trap_monitor.py needs Python 3.7+ (found %d.%d). On a Pi: sudo apt install python3  "
+             "or run ./setup.sh" % sys.version_info[:2])
 import argparse
 import csv
 import datetime
