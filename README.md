@@ -51,3 +51,57 @@ from "sent but never arrived" (receiver IP, firewall, wrong port).
   Start the Pi monitor first, then on the PC: `python run_trap_test.py --pi <Pi IP>`.
   The PC sends each scenario step to the Pi marker port, so the Pi console shows step and trap together.
 * Logs go to `logs/traps_YYYYmmdd_HHMMSS.csv` (git-ignored).
+
+---
+
+# UPS simulator (`simulator/`)
+
+`ups_sim_app.py` emulates the UPS on the module's **serial** port using an Analog Discovery 3, so the
+module believes a healthy UPS is attached. You then click a scenario button (utility fail, battery low,
+overload, fan fail ...) and watch which SNMP traps the module raises. No SNMP is sent from the PC/Pi.
+
+Only run the AD3 modes with the **real UPS disconnected** from the module's serial port.
+
+## Install on a Raspberry Pi
+
+```bash
+git clone https://github.com/joebing83/snmptest.git
+cd snmptest/simulator
+./setup_pi.sh                 # apt installs python3-tk + python3-numpy, then self-tests
+python3 ups_sim_app.py        # Mode "AD3 serial" -> Start -> Scenarios tab
+```
+
+`setup_pi.sh --no-ad3` skips the WaveForms SDK if you only want virtual mode.
+
+### WaveForms SDK
+The AD3 modes need Digilent's SDK, which has no apt repo, so the script cannot fetch it. Download the
+`arm64` builds of **both** `digilent.adept.runtime` and `digilent.waveforms` from
+<https://digilent.com/reference/software/waveforms/waveforms-3/start>, drop the `.deb` files next to
+`setup_pi.sh`, and re-run it. 64-bit Raspberry Pi OS is the safe choice: Digilent ships arm64, not armhf.
+
+### Headless Pi
+The GUI needs a desktop (run it on the Pi's screen, over VNC, or `ssh -X`). With no display, use the
+scripted outage instead, which needs no GUI:
+
+```bash
+python3 serial_battery_trap.py                 # healthy 30 s, outage, battery low, restore
+python3 serial_battery_trap.py --pi <Pi IP>    # also send step markers to trap_monitor
+```
+
+## Files
+| File | Role |
+|---|---|
+| `ups_sim_app.py` | the GUI: scenarios, live state, serial log, trap listener |
+| `ups_model.py` | UPS/DSP model and the SEC serial protocol (no GUI, no hardware) |
+| `serial_battery_trap.py` | headless discharge scenario |
+| `ad3_ups_emulator.py`, `ad3_serial_sniffer.py` | AD3 UART transmit/receive |
+| `sniff_core.py` | frame decoding and the OID map |
+| `isr_snmp_psd.py`, `isr_snmp_monitor.py` | SNMP client and trap decoding |
+| `dwf_compat.py` | finds the WaveForms library on Windows, Linux and macOS |
+
+## Self-tests (no hardware)
+```bash
+python3 ups_model.py          # protocol/model self-test -> ALL PASS
+python3 dwf_compat.py         # reports whether the AD3 SDK was found
+python3 ups_sim_app.py --smoke
+```
