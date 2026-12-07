@@ -1,4 +1,9 @@
-# snmptest - SNMP trap monitor for the iSite PRO module
+# snmptest - SNMP tools for the iSite PRO module
+
+**New: SNMP function test** (every OID, control and trap of agent 1.10.28062):
+`sh function_test/run.sh` - see [function_test/README.md](function_test/README.md).
+
+## SNMP trap monitor
 
 `trap_monitor.py` is a single file, Python 3.7+, **no dependencies**. It prints every SNMP v1/v2c trap
 it receives (decoded with RFC 1628 UPS-MIB names), logs to CSV, and optionally polls the module.

@@ -6,3 +6,5 @@ monitor_logs/
 *.npy
 *.csv
 *.deb
+function_test/monitor_settings.json
+function_test_logs/
